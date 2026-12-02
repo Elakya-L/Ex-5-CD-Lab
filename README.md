@@ -19,35 +19,35 @@ To write a YACC program to recognize the grammar anb where n>=10.
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+extern int yylex();
+void yyerror(const char *msg);
 
 %}
 
-%token A B NL
-
-/* Rule Section */
-%%
-stmt: S NL
-    {
-        printf("valid string\n");
-        exit(0);
-    }
-    ;
-
-S: A S B
- | ;
-%%
-
-int yyerror(char *msg)
-{
-    printf("invalid string\n");
-    exit(0);
+%union {
+    char *str;
 }
 
-int main()
-{
-    printf("enter the string\n");
-    yyparse();
-    return 0;
+%token <str> IDENTIFIER
+
+%%
+start:
+    IDENTIFIER '\n' {
+        printf("Valid variable: %s\n", $1);
+        free($1);  // clean up strdup memory
+    }
+    ;
+%%
+
+int main() {
+    printf("Enter a variable name:\n");
+    return yyparse();
+}
+
+void yyerror(const char *msg) {
+    printf("Invalid variable name\n");
 }
 ```
 
@@ -57,26 +57,24 @@ int main()
 #include "y.tab.h"
 %}
 
-/* Rule Section */
 %%
-[aA] {return A;}
-[bB] {return B;}
-\n {return NL;}
-. {return yytext[0];}
+a   { return A; }
+b   { return B; }
+\n  { return '\n'; }
+.   { return yytext[0]; }
 %%
 
-
-int yywrap()
-{
+int yywrap() {
     return 1;
 }
 ```
 # OUTPUT
 
-<img width="302" height="66" alt="image" src="https://github.com/user-attachments/assets/9b02f2ec-b639-4040-af98-9182582fac33" />
+<img width="477" height="142" alt="image" src="https://github.com/user-attachments/assets/30e7d9d6-5258-43c4-8eb4-48456e5fefd6" />
+
+<img width="322" height="74" alt="image" src="https://github.com/user-attachments/assets/c12633c2-2b8a-4ac6-996a-8b8b5a97d1b3" />
 
 
-<img width="341" height="74" alt="image" src="https://github.com/user-attachments/assets/9f583678-bba6-46c9-a023-b2f14e76570c" />
 
 # RESULT
 The YACC program to recognize the grammar anb where n>=10 is executed successfully and the output is verified.
